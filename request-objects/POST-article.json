@@ -1,0 +1,10 @@
+{
+    "article": {
+        "title": "Understanding Post Request via Postman via Automation2",
+        "description": "how to perform a post request to server via Postman",
+        "body": "Lets create a new article to demonstrate the post request functionality via Postman which is a very well known tool for interactive API testing",
+        "tagList": [
+            "post, rink, second"
+        ]
+    }
+}
