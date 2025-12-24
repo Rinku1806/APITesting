@@ -47,12 +47,54 @@ async function loadSchema(schemaPath: string) {
 async function generateNewSchema(responseBody : object, schemaPath: string) {
      try {
             const generatedSchema = createSchema(responseBody)
+            const enhancedSchema = addDateTimeFormats(generatedSchema)
            await fsp.mkdir(path.dirname(schemaPath),{recursive:true} )
-            await fsp.writeFile(schemaPath, JSON.stringify(generatedSchema,null,4))
+            await fsp.writeFile(schemaPath, JSON.stringify(enhancedSchema,null,4))
 
-        } catch (error) {
+        } catch (error:any) {
             const eMessage = `Failed to cretae schema file : ${error.message}`
             throw new Error(eMessage)
         }
     
+}
+
+function addDateTimeFormats(schema: any): any {
+    if (!schema || typeof schema !== 'object') {
+        return schema
+    }
+
+    // Handle arrays
+    if (Array.isArray(schema)) {
+        return schema.map(item => addDateTimeFormats(item))
+    }
+
+    // Create a copy of the schema object
+    const updatedSchema = { ...schema }
+
+    // Check properties for createdAt and updatedAt
+    if (updatedSchema.properties && typeof updatedSchema.properties === 'object') {
+        updatedSchema.properties = { ...updatedSchema.properties }
+        
+        for (const [key, value] of Object.entries(updatedSchema.properties)) {
+            if ((key === 'createdAt' || key === 'updatedAt') && typeof value === 'object' && value !== null) {
+                // Add format: "date-time" to createdAt and updatedAt properties
+                updatedSchema.properties[key] = {
+                    ...value,
+                    format: 'date-time'
+                }
+            } else if (typeof value === 'object' && value !== null) {
+                // Recursively process nested objects
+                updatedSchema.properties[key] = addDateTimeFormats(value)
+            }
+        }
+    }
+
+    // Recursively process other object properties
+    for (const key of Object.keys(updatedSchema)) {
+        if (key !== 'properties' && typeof updatedSchema[key] === 'object' && updatedSchema[key] !== null && !Array.isArray(updatedSchema[key])) {
+            updatedSchema[key] = addDateTimeFormats(updatedSchema[key])
+        }
+    }
+
+    return updatedSchema
 }

@@ -65,7 +65,7 @@ export default defineConfig({
     {
       name: 'api-testing',
       testDir: './tests/SmokeTests',
-      testMatch: ['smoke*', 'neg*'],
+      testMatch: ['smoke*', 'neg*', 'har*'],
       dependencies: ['request-tests'],
       use: {
 

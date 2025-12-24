@@ -59,19 +59,19 @@ test('@smoke Create and Delete Articles', async ({ api }) => {
         .headers({ Authorization: authToken })
         .body(articleRequest)
         .postRequest(201)
-        await expect(newArticleResponseJson).shouldMatchSchema('articles','POST_articles')
+        await expect(newArticleResponseJson).shouldMatchSchema('articles','POST_articles',true)       
         expect(newArticleResponseJson.article.title).shouldEqual(articleRequest.article.title)
         const slug_created = newArticleResponseJson.article.slug
 
         const articleRespnseJson = await api.path('/articles').params({ limit: 10, offset: 0 }).getRequest(200)
-        await expect(articleRespnseJson).shouldMatchSchema('articles','GET_articles')
+        await expect(articleRespnseJson).shouldMatchSchema('articles','GET_articles')        
         expect(articleRespnseJson.articles[0].title).shouldEqual(articleRequest.article.title)
 
 
        const deleteArticleResponse = await api.path('/articles/' + slug_created).deleteRequest(204)
 
         const articleRespnseAfterDelete = await api.path('/articles').params({ limit: 10, offset: 0 }).getRequest(200)
-        await expect(articleRespnseAfterDelete).shouldMatchSchema('articles','GET_articles')
+        await expect(articleRespnseAfterDelete).shouldMatchSchema('articles','GET_articles')        
         expect(articleRespnseAfterDelete.articles[0].title).not.shouldEqual(articleRequest.article.title)
 
 
@@ -79,42 +79,33 @@ test('@smoke Create and Delete Articles', async ({ api }) => {
 
 
     test('@smoke Create Update and Delete Articles', async ({ api }) => {
+        const articleRequest = getNewRandomArticle()
         const newArticleResponseJson = await api.path("/articles").body({
-            "article": {
-                "title": "Understanding Post Request via Postman via Automation4",
-                "description": "how to perform a post request to server via Postman",
-                "body": "Lets create a new article to demonstrate the post request functionality via Postman which is a very well known tool for interactive API testing",
-                "tagList": ["post, rink, second"]
-            }
-
+            "article": articleRequest.article
         }).postRequest(201)
-        await expect(newArticleResponseJson).shouldMatchSchema('articles','POST_articles')
-        expect(newArticleResponseJson.article.title).shouldEqual("Understanding Post Request via Postman via Automation4")
+        await expect(newArticleResponseJson).shouldMatchSchema('articles','POST_articles')        
+        expect(newArticleResponseJson.article.title).shouldEqual(articleRequest.article.title)
         const slug_created = newArticleResponseJson.article.slug
 
         const articleRespnseJson = await api.path('/articles').params({ limit: 10, offset: 0 }).getRequest(200)
-        await expect(articleRespnseJson).shouldMatchSchema('articles','GET_articles')
-        expect(articleRespnseJson.articles[0].title).shouldEqual("Understanding Post Request via Postman via Automation4")
+        await expect(articleRespnseJson).shouldMatchSchema('articles','GET_articles')        
+        expect(articleRespnseJson.articles[0].title).shouldEqual(articleRequest.article.title)
 
+        const updateRequest = getNewRandomArticle()
         const updateArticleResponseJson = await api.path(`/articles/${slug_created}`).body({
-            "article": {
-                "title": "Understanding Put Request via Postman via Automation4",
-                "description": "how to perform a post request to server via Postman",
-                "body": "Lets create a new article to demonstrate the put request functionality via Postman which is a very well known tool for interactive API testing",
-                "tagList": ["put, rink, updatedsecond"]
-            }
-
+            "article": updateRequest.article
         }).putRequest(200)
-        await expect(updateArticleResponseJson).shouldMatchSchema('articles','PUT_articles')
+        await expect(updateArticleResponseJson).shouldMatchSchema('articles','PUT_articles')        
         const newSlugId = updateArticleResponseJson.article.slug
         const updatedRespnseJson = await api.path('/articles').params({ limit: 10, offset: 0 }).getRequest(200)
         await expect(updatedRespnseJson).shouldMatchSchema('articles','GET_articles')
-        expect(updatedRespnseJson.articles[0].title).shouldEqual("Understanding Put Request via Postman via Automation4")
+        expect(updatedRespnseJson.articles[0].title).shouldEqual(updateRequest.article.title)
        
 
         const deleteArticleResponse = await api.path('/articles/' + newSlugId).deleteRequest(204)
 
         const articleRespnseAfterDelete = await api.path('/articles').params({ limit: 10, offset: 0 }).getRequest(200)
+        await expect(articleRespnseAfterDelete).shouldMatchSchema('articles','GET_articles')
         expect(articleRespnseAfterDelete.articles[0].title).not.shouldEqual("Understanding Put Request via Postman via Automation4")
 
 
